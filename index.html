@@ -68,7 +68,6 @@ input,select,textarea{font:400 1rem var(--body);color:var(--fg);background:var(-
 .murid div{display:flex;gap:4px}
 .murid button{width:42px;padding:6px 0}
 .murid button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-textarea#msg{min-height:120px}
 #portal{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#e3f7ec 0%,#a9dcc0 45%,#1a5a41 100%);color:#0f2a1f;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 #titik{display:flex;gap:14px;margin:6px 0}
 #titik i{width:16px;height:16px;border-radius:50%;border:2px solid #1d5c43}
@@ -151,33 +150,24 @@ textarea#msg{min-height:120px}
 <label>Arah kertas<select id="arah"><option value="l">Mendatar (landscape)</option><option value="p">Tegak (portrait)</option></select></label>
 <label>Jenis file<select id="jenis"><option value="pdf">PDF</option><option value="docx">Word (.docx)</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option></select></label>
 </div>
-<div class="row"><button class="primary" id="kirim">Kirim file</button><button id="unduh">Unduh laporan</button><span id="jumlah" class="meta"></span></div>
+<div class="row"><button id="unduh">Unduh laporan</button><span id="jumlah" class="meta"></span></div>
 <p class="note" id="ket"></p>
 </div>
 <form id="form" class="card" hidden>
 <h2 id="formjudul">Tulis catatan</h2>
 <div class="grid">
-<label>Tanggal<input type="date" id="tanggal" required></label>
-<label>Jam ke-<input id="jam" placeholder="1-2" maxlength="20" required></label>
-<label>Mata pelajaran<input id="mapel" maxlength="80" required></label>
-<label>Guru<input id="guru" maxlength="80" required></label>
-<label class="wide">Materi<input id="materi" maxlength="300" required></label>
-<label class="wide">Kegiatan pembelajaran<textarea id="kegiatan" rows="2" maxlength="1500"></textarea></label>
-<label>Siswa hadir<input type="number" id="hadir" min="0" max="99"></label>
-<label>Sakit (nama)<input id="sakit" maxlength="400"></label>
-<label>Izin (nama)<input id="izin" maxlength="400"></label>
-<label>Alpa (nama)<input id="alpa" maxlength="400"></label>
-<label class="wide">Catatan kelas<textarea id="catatan" rows="2" maxlength="1000"></textarea></label>
+<p class="note wide">Isian sama dengan formulir Jurnal guru: Nama, Bidang studi, lalu tabel Hari/Tanggal, Uraian materi, Keterangan.</p>
+<label>Nama guru<input id="guru" maxlength="80" required></label>
+<label>Bidang studi (mata pelajaran)<input id="mapel" maxlength="80" required></label>
+<label>Hari/Tanggal<input type="date" id="tanggal" required></label>
+<label class="wide">Uraian materi<input id="materi" maxlength="300" required></label>
+<label class="wide">Keterangan<textarea id="catatan" rows="2" maxlength="1000"></textarea></label>
 </div>
 <div class="row"><button class="primary" id="simpan">Simpan catatan</button><button type="button" id="batal" hidden>Batal ubah</button></div>
 </form>
 <details class="card"><summary><strong>Daftar catatan (ubah / hapus)</strong></summary><div id="list" style="margin-top:8px"><p class="note">Belum ada catatan. Catatan yang disimpan akan tampil di sini.</p></div></details>
-<div class="card"><h2>Pratinjau</h2><div id="paperwrap"><div id="paper"></div></div><p class="note">Pembagian halaman pada file bisa sedikit berbeda dari pratinjau.</p></div>
-<div class="card"><h2>Kirim laporan</h2>
-<label>Pesan ringkasan<textarea id="msg"></textarea></label>
-<div class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Buka WhatsApp</a><a class="btn" id="gm" target="_blank" rel="noopener">Buka Gmail</a><button id="salin">Salin pesan</button></div>
-<p class="note">Tombol di kotak ini mengirim teks ringkasan saja. Untuk mengirim file, pakai tombol Kirim file di atas.</p>
-</div>
+<div class="card"><h2>Pratinjau</h2><div id="paperwrap"><div id="paper"></div></div><p class="note">Pembagian halaman pada file bisa sedikit berbeda dari pratinjau.</p>
+<div class="row"><button class="primary" id="kirim">Kirim file</button></div></div>
 </section>
 
 <section id="ident" hidden>
@@ -297,11 +287,11 @@ auth.onAuthStateChanged(async u=>{
 <script>
 const $=id=>document.getElementById(id);
 const PAPER={A4:[210,297,9],F4:[215,330,14],Letter:[215.9,279.4,1],Legal:[215.9,355.6,5],A5:[148,210,11]};
-const FIELDS=['tanggal','jam','mapel','guru','materi','kegiatan','hadir','sakit','izin','alpa','catatan'];
+const FIELDS=['tanggal','mapel','guru','materi','catatan'];
 const IDF=['sekolah','kelas','tahun','semester','kota','wali','nipwali','kepsek','nipkepsek','arab1','arab2','ustadz'];
 const HEAD=['No','Tanggal','Jam','Mapel / Guru','Materi dan kegiatan','Kehadiran','Catatan'];
 const WIDTH=[5,12,7,16,30,17,13];
-let db=null,downloads=null,entries=[],ident={},editId=null,canWrite=false,identDirty=false,msgDirty=false;
+let db=null,downloads=null,entries=[],ident={},editId=null,canWrite=false,identDirty=false;
 
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fmt=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):(s||'');
@@ -366,7 +356,7 @@ const GHEAD=['No','Hari/Tanggal','URAIAN MATERI','KETERANGAN'],GW=[6,19,60,15],D
 const hari=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'long'})+', '+fmt(s):'';
 function reportGuru(){
   const [y,m]=($('gbulan').value||'2026-10').split('-').map(Number);
-  const nama=$('gnama').value.trim(),bidang=$('gbidang').value.trim(),kelas=$('gkelas').value.trim()||ident.kelas||'';
+  const nama=$('gnama').value.trim(),bidang=$('gbidang').value.trim(),kelas=$('gkelas').dataset.s?$('gkelas').value.trim():(ident.kelas||'');
   const sama=(a,b)=>!b||String(a||'').trim().toLowerCase()===b.toLowerCase();
   let isi=0;
   const blocks=[0,1,2].map(i=>{
@@ -452,11 +442,11 @@ function renderList(){
   if(!entries.length){box.append(el('p','Belum ada catatan. Catatan yang disimpan akan tampil di sini.','note'));return}
   [...entries].sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(a.jam).localeCompare(String(b.jam),'id',{numeric:true})).forEach(e=>{
     const row=el('div',null,'entry'),l=el('div'),r=el('div');
-    l.append(el('div',fmt(e.tanggal),'when'),el('div','Jam ke-'+e.jam,'meta'));
+    l.append(el('div',fmt(e.tanggal),'when'));if(e.jam)l.append(el('div','Jam ke-'+e.jam,'meta'));
     r.append(el('strong',`${e.mapel} · ${e.guru}`),el('div',e.materi));
     if(e.kegiatan)r.append(el('div',e.kegiatan,'meta'));
     const k=absen(e).replace(/\n/g,' · ');if(k)r.append(el('div',k,'meta'));
-    if(e.catatan)r.append(el('div','Catatan: '+e.catatan,'meta'));
+    if(e.catatan)r.append(el('div','Keterangan: '+e.catatan,'meta'));
     if(canWrite){
       const act=el('div',null,'row'),u=el('button','Ubah'),h=el('button','Hapus','danger');
       u.onclick=()=>{editId=e.id;FIELDS.forEach(f=>$(f).value=e[f]??'');$('formjudul').textContent='Ubah catatan';$('batal').hidden=false;$('form').scrollIntoView({behavior:'smooth'})};
@@ -498,38 +488,17 @@ function renderReport(){
   ['dari','sampai','fmapel'].forEach(id=>$(id).parentElement.hidden=isA||isG);
   P.style.fontSize=isA?'9pt':'10pt';if(isA){const tb=P.querySelector('table');tb.style.fontSize='7pt'}
   $('jumlah').textContent=isG?R.isi+' catatan harian masuk ke formulir':R.rows.length+(isA?' santri':' catatan')+' akan masuk laporan';
-  $('unduh').disabled=!downloads||!R.rows.length;
+  $('unduh').disabled=!downloads||!R.rows.length;siapkan();
   $('kirim').disabled=!R.rows.length;
   const j=$('jenis').value;
   $('ket').textContent=!downloads?'Unduhan tidak tersedia di tampilan ini. '
     :j==='csv'?'CSV hanya berisi data, jadi ukuran kertas tidak berlaku.'
     :j==='xlsx'?'Ukuran dan arah kertas dipakai saat file Excel dicetak.'
     :j==='pdf'&&/[^\x00-\xff–-”•…]/.test(JSON.stringify([R.rows,R.info,R.sign]))?'Ada huruf non-Latin (misalnya Arab). PDF tidak bisa menampilkannya, pakai Word.':'';
-  if(!msgDirty)$('msg').value=summary(R);
-  links();
 }
 function fit(){
   const P=$('paper'),W=$('paperwrap');if(!W.clientWidth)return;
   const s=Math.min(1,W.clientWidth/P.offsetWidth);P.style.transform=`scale(${s})`;W.style.height=P.offsetHeight*s+6+'px';
-}
-function summary(R){
-  if(R.guru)return ['Jurnal Guru',...R.info.map(([k,v])=>k+': '+(v||'-')),R.blocks.map(b=>b.title).join(', '),`Jumlah catatan: ${R.isi}`].join('\n');
-  if($('mode').value==='absen'){
-    const out=['Rekap Kehadiran Santri',...R.info];
-    Object.keys(lembar).map(Number).sort((a,b)=>a-b).slice(-3).forEach(n=>{const d=lembar[n],m=d.marks||{};
-      out.push(`Pertemuan ${n} (${fmt(d.tanggal)}): hadir ${hitung(m,'H')} dari ${santri.length}`);
-      [['S','Sakit'],['I','Izin'],['A','Alpa']].forEach(([v,l])=>{const a=santri.filter(x=>m[x.nis]===v).map(x=>x.nama);if(a.length)out.push(`  ${l}: ${a.join(', ')}`)})});
-    return out.join('\n');
-  }
-  const s=selected(),lines=['Laporan Jurnal Kelas',...R.info,`Jumlah catatan: ${s.length}`];
-  s.slice(-8).forEach(e=>lines.push(`- ${fmt(e.tanggal)}, jam ${e.jam}: ${e.mapel} (${e.materi})`));
-  if(s.length>8)lines.push('Catatan lengkap ada di file laporan.');
-  return lines.join('\n');
-}
-function links(){
-  const t=$('msg').value.slice(0,1500);
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
-  $('gm').href='https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent('Laporan Jurnal Kelas '+(ident.kelas||''))+'&body='+encodeURIComponent(t);
 }
 
 async function makeFile(type,R,kertas,arah){
@@ -602,9 +571,11 @@ $('unduh').onclick=async()=>{
   btn.disabled=false;
 };
 const MIME={pdf:'application/pdf',csv:'text/csv',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
-let siap=null;
+let siap=null,tunda=null;
+function kunci(type,R){return JSON.stringify([type,R,$('kertas').value,$('arah').value])}
+function siapkan(){clearTimeout(tunda);tunda=setTimeout(async()=>{try{const type=$('jenis').value,R=report();if(!R.rows.length)return;const key=kunci(type,R);if(siap&&siap.key===key)return;const blob=await makeFile(type,R,$('kertas').value,$('arah').value);if(kunci($('jenis').value,report())===key)siap={key,file:new File([blob],R.name+'.'+type,{type:MIME[type]})}}catch(x){}},500)}
 $('kirim').onclick=async()=>{
-  const type=$('jenis').value,R=report(),key=JSON.stringify([type,R,$('kertas').value,$('arah').value]);
+  const type=$('jenis').value,R=report(),key=kunci(type,R);
   try{
     if(!siap||siap.key!==key){say('Menyiapkan file…');siap={key,file:new File([await makeFile(type,R,$('kertas').value,$('arah').value)],R.name+'.'+type,{type:MIME[type]})}}
     if(!navigator.canShare||!navigator.canShare({files:[siap.file]})){say('Browser ini tidak bisa mengirim file '+type.toUpperCase()+' langsung. Pilih PDF, atau tekan Unduh laporan.');return}
@@ -620,9 +591,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='lapor')renderReport();
   if(b.dataset.tab==='absen')rapikan();
 });
-['mode','gbulan','gnama','gbidang','gkelas','dari','sampai','fmapel','kertas','arah','jenis'].forEach(id=>$(id).addEventListener('change',()=>{if(!['kertas','arah','jenis'].includes(id))msgDirty=false;if(id==='mode')$('arah').value=$('mode').value==='guru'?'p':'l';renderReport()}));
-$('msg').oninput=()=>{msgDirty=true;links()};
-$('salin').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);say('Pesan disalin.')}catch(x){$('msg').select();say('Pesan sudah dipilih, salin secara manual.')}};
+['mode','gbulan','gnama','gbidang','gkelas','dari','sampai','fmapel','kertas','arah','jenis'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='mode')$('arah').value=$('mode').value==='guru'?'p':'l';renderReport()}));
+['gnama','gbidang','gkelas'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='gkelas')$('gkelas').dataset.s='1';renderReport()}));
 addEventListener('resize',()=>{fit();rapikan()});
 
 function lihatPratinjau(d){
@@ -631,14 +601,14 @@ function lihatPratinjau(d){
   if(m){const [y,mo]=($('gbulan').value||'2026-10').split('-').map(Number),[y2,m2]=m.split('-').map(Number),beda=(y2-y)*12+(m2-mo);if(beda<0||beda>2)$('gbulan').value=m}
   if(!$('gnama').value)$('gnama').value=d.guru||'';
   if(!$('gbidang').value)$('gbidang').value=d.mapel||'';
-  msgDirty=false;renderReport();
+  renderReport();
   $('paperwrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetForm(){editId=null;$('form').reset();$('tanggal').value=today();$('formjudul').textContent='Tulis catatan';$('batal').hidden=true}
 $('batal').onclick=resetForm;
 $('form').onsubmit=async ev=>{
   ev.preventDefault();if(!db)return;
-  const data={};FIELDS.forEach(f=>data[f]=$(f).value.trim());
+  const data=editId?{...(entries.find(x=>x.id===editId)||{})}:{};delete data.id;FIELDS.forEach(f=>data[f]=$(f).value.trim());
   $('simpan').disabled=true;
   try{await (editId?db.doc('jurnal/'+editId):db.collection('jurnal').doc()).set(data);resetForm();say('Catatan disimpan.');lihatPratinjau(data)}
   catch(x){say(x.code==='invalid_argument'?'Anda hanya bisa melihat jurnal ini. Minta pemilik memberi akses untuk mengisi.':x.code==='quota_exceeded'?'Penyimpanan penuh. Hapus catatan lama.':'Gagal menyimpan. Isian masih ada, coba lagi.')}
@@ -652,6 +622,7 @@ $('fident').onsubmit=async ev=>{
 };
 function applyIdent(){
   if(!identDirty)IDF.forEach(f=>{if(ident[f]!=null)$(f).value=ident[f]});
+  if(!$('gkelas').dataset.s)$('gkelas').value=ident.kelas||'';
   $('judul').textContent=ident.kelas?'Jurnal Kelas '+ident.kelas:'Jurnal Kelas';
   $('subjudul').textContent=[ident.sekolah,ident.tahun&&'TP '+ident.tahun].filter(Boolean).join(' · ')||'Catatan harian kegiatan belajar mengajar';
 }
