@@ -166,7 +166,7 @@ canvas.pad{display:block;width:100%;aspect-ratio:5/2;background:#fff;border:1px 
 <div class="row"><button class="primary" id="simpan">Simpan catatan</button><button type="button" id="batal" hidden>Batal ubah</button></div>
 </form>
 <div class="card"><h2>Tanda tangan dan paraf</h2>
-<p class="note">Gambar dengan jari lalu tekan Simpan. Tersimpan hanya di HP ini, tidak dikirim ke Firebase. Paraf masuk otomatis di kolom PARAF tiap baris catatan, tanda tangan di bawah tiap bulan.</p>
+<p class="note">Gambar dengan jari lalu tekan Simpan. Tersimpan hanya di HP ini, tidak dikirim ke Firebase. Paraf masuk otomatis di kolom KETERANGAN tiap baris catatan, tanda tangan di bawah tiap bulan.</p>
 <div class="grid">
 <div><strong>Tanda tangan</strong><canvas class="pad" id="cv-ttd" width="600" height="240"></canvas><div class="row"><button type="button" class="primary" id="ttd-simpan">Simpan</button><button type="button" id="ttd-hapus">Hapus</button></div><p class="note" id="ttd-st"></p></div>
 <div><strong>Paraf</strong><canvas class="pad" id="cv-paraf" width="600" height="240"></canvas><div class="row"><button type="button" class="primary" id="paraf-simpan">Simpan</button><button type="button" id="paraf-hapus">Hapus</button></div><p class="note" id="paraf-st"></p></div>
@@ -364,7 +364,7 @@ function arabImage(lines){
 // ukuran huruf (pt) supaya teks muat satu baris pada lebar (mm)
 const ukur=document.createElement('canvas').getContext('2d');
 function pas(teks,mm,dasar){ukur.font='100px Arial, Helvetica, sans-serif';const w=ukur.measureText(teks).width/100*dasar*25.4/72;return w>mm?Math.floor(dasar*mm/w*10)/10:dasar}
-const GHEAD=['No','Hari/Tanggal','URAIAN MATERI','PARAF'],GW=[6,19,60,15],DOT='..............................';
+const GHEAD=['No','Hari/Tanggal','URAIAN MATERI','KETERANGAN'],GW=[6,19,60,15],DOT='..............................';
 const hari=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'long'})+', '+fmt(s):'';
 function getImg(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&o.u&&o.w&&o.h?o:null}catch(x){return null}}
 const fitImg=(o,h,w)=>{const k=Math.min(h/o.h,w/o.w);return{width:Math.max(1,Math.round(o.w*k)),height:Math.max(1,Math.round(o.h*k))}};
