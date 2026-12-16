@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jurnal Kelas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -22,6 +22,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101713;--surface:#18221d;--fg:#e6eee9;--muted:#9bada3;--line:#31423a;--accent:#7cc7a3;--on-accent:#0d1a14;--warn:#f09a8c;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101713;--surface:#18221d;--fg:#e6eee9;--muted:#9bada3;--line:#31423a;--accent:#7cc7a3;--on-accent:#0d1a14;--warn:#f09a8c;color-scheme:dark}
 *{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{max-width:920px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{border-bottom:3px solid var(--accent);padding-bottom:10px;display:flex;align-items:center;gap:12px}
@@ -30,7 +32,9 @@ header{border-bottom:3px solid var(--accent);padding-bottom:10px;display:flex;al
 h1{font:600 2rem/1.1 var(--display);margin:0}
 h2{font:600 1.25rem var(--display);margin:0 0 12px}
 header p{margin:4px 0 0;color:var(--muted)}
-nav{display:flex;gap:4px;margin:14px 0 18px;flex-wrap:wrap}
+nav{display:flex;gap:6px;margin:10px 0 14px;padding:4px 3px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;white-space:nowrap;scroll-snap-align:center}
 button,.btn{font:600 .95rem var(--body);border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 14px;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
 button.primary,nav button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
 button.danger{border-color:var(--warn);color:var(--warn)}
@@ -65,7 +69,7 @@ input,select,textarea{font:400 1rem var(--body);color:var(--fg);background:var(-
 .murid button{width:42px;padding:6px 0}
 .murid button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 textarea#msg{min-height:120px}
-#portal{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#e3f7ec 0%,#a9dcc0 45%,#1a5a41 100%);color:#0f2a1f;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:16px;overflow:auto}
+#portal{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#e3f7ec 0%,#a9dcc0 45%,#1a5a41 100%);color:#0f2a1f;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 #titik{display:flex;gap:14px;margin:6px 0}
 #titik i{width:16px;height:16px;border-radius:50%;border:2px solid #1d5c43}
 #titik i.isi{background:#1d5c43}
@@ -78,8 +82,8 @@ textarea#msg{min-height:120px}
 #atk{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #portal>:not(#atk){position:relative;z-index:1}
 #atk svg{position:absolute;color:var(--c,#1d5c43);opacity:.2;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform:rotate(var(--r));animation:ayun var(--t) ease-in-out var(--w) infinite}
-#jam{font:600 2.6rem/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:0;text-align:center}
-#jam small{font:600 .9rem var(--body);opacity:.75;margin-left:6px;letter-spacing:0}
+#jamdigital{font:600 2.6rem/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:0;text-align:center}
+#jamdigital small{font:600 .9rem var(--body);opacity:.75;margin-left:6px;letter-spacing:0}
 #tgl{font-weight:600;margin:6px 0 16px;text-align:center}
 @keyframes ayun{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + 28deg))}}
 @media (prefers-reduced-motion:reduce){#atk svg{animation:none}}
@@ -102,7 +106,7 @@ textarea#msg{min-height:120px}
 <symbol id="i-stapler" viewBox="0 0 48 48"><path d="M6 31h36v7H6z"/><path d="M8 31v-8a5 5 0 0 1 5-5h27v13"/><path d="M33 38v3M15 38v3"/></symbol>
 </defs></svg>
 <img id="logo" src="logo.png" alt="Logo Jurnal MAN">
-<div id="jam" aria-hidden="true"></div><div id="tgl"></div>
+<div id="jamdigital" aria-hidden="true"></div><div id="tgl"></div>
 <h2>Masukkan PIN</h2>
 <div id="titik" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <p id="loginpesan" role="status"></p>
@@ -110,33 +114,11 @@ textarea#msg{min-height:120px}
 </div>
 <div id="app" hidden>
 <nav role="tablist">
-<button data-tab="catat" aria-selected="false">Catatan harian</button>
 <button data-tab="absen" aria-selected="true">Absensi santri</button>
 <button data-tab="lapor" aria-selected="false">Laporan dan kirim</button>
 <button data-tab="ident" aria-selected="false">Identitas kelas</button>
 </nav>
 <div id="status" role="status">Memuat jurnal…</div>
-
-<section id="catat" hidden>
-<form id="form" class="card" hidden>
-<h2 id="formjudul">Tulis catatan</h2>
-<div class="grid">
-<label>Tanggal<input type="date" id="tanggal" required></label>
-<label>Jam ke-<input id="jam" placeholder="1-2" maxlength="20" required></label>
-<label>Mata pelajaran<input id="mapel" maxlength="80" required></label>
-<label>Guru<input id="guru" maxlength="80" required></label>
-<label class="wide">Materi<input id="materi" maxlength="300" required></label>
-<label class="wide">Kegiatan pembelajaran<textarea id="kegiatan" rows="2" maxlength="1500"></textarea></label>
-<label>Siswa hadir<input type="number" id="hadir" min="0" max="99"></label>
-<label>Sakit (nama)<input id="sakit" maxlength="400"></label>
-<label>Izin (nama)<input id="izin" maxlength="400"></label>
-<label>Alpa (nama)<input id="alpa" maxlength="400"></label>
-<label class="wide">Catatan kelas<textarea id="catatan" rows="2" maxlength="1000"></textarea></label>
-</div>
-<div class="row"><button class="primary" id="simpan">Simpan catatan</button><button type="button" id="batal" hidden>Batal ubah</button></div>
-</form>
-<div class="card"><h2>Isi jurnal</h2><div id="list"><p class="note">Belum ada catatan. Catatan yang disimpan akan tampil di sini.</p></div></div>
-</section>
 
 <section id="absen">
 <div class="card"><h2>Isi kehadiran</h2>
@@ -172,12 +154,30 @@ textarea#msg{min-height:120px}
 <div class="row"><button class="primary" id="kirim">Kirim file</button><button id="unduh">Unduh laporan</button><span id="jumlah" class="meta"></span></div>
 <p class="note" id="ket"></p>
 </div>
+<form id="form" class="card" hidden>
+<h2 id="formjudul">Tulis catatan</h2>
+<div class="grid">
+<label>Tanggal<input type="date" id="tanggal" required></label>
+<label>Jam ke-<input id="jam" placeholder="1-2" maxlength="20" required></label>
+<label>Mata pelajaran<input id="mapel" maxlength="80" required></label>
+<label>Guru<input id="guru" maxlength="80" required></label>
+<label class="wide">Materi<input id="materi" maxlength="300" required></label>
+<label class="wide">Kegiatan pembelajaran<textarea id="kegiatan" rows="2" maxlength="1500"></textarea></label>
+<label>Siswa hadir<input type="number" id="hadir" min="0" max="99"></label>
+<label>Sakit (nama)<input id="sakit" maxlength="400"></label>
+<label>Izin (nama)<input id="izin" maxlength="400"></label>
+<label>Alpa (nama)<input id="alpa" maxlength="400"></label>
+<label class="wide">Catatan kelas<textarea id="catatan" rows="2" maxlength="1000"></textarea></label>
+</div>
+<div class="row"><button class="primary" id="simpan">Simpan catatan</button><button type="button" id="batal" hidden>Batal ubah</button></div>
+</form>
+<details class="card"><summary><strong>Daftar catatan (ubah / hapus)</strong></summary><div id="list" style="margin-top:8px"><p class="note">Belum ada catatan. Catatan yang disimpan akan tampil di sini.</p></div></details>
+<div class="card"><h2>Pratinjau</h2><div id="paperwrap"><div id="paper"></div></div><p class="note">Pembagian halaman pada file bisa sedikit berbeda dari pratinjau.</p></div>
 <div class="card"><h2>Kirim laporan</h2>
 <label>Pesan ringkasan<textarea id="msg"></textarea></label>
 <div class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Buka WhatsApp</a><a class="btn" id="gm" target="_blank" rel="noopener">Buka Gmail</a><button id="salin">Salin pesan</button></div>
 <p class="note">Tombol di kotak ini mengirim teks ringkasan saja. Untuk mengirim file, pakai tombol Kirim file di atas.</p>
 </div>
-<div class="card"><h2>Pratinjau</h2><div id="paperwrap"><div id="paper"></div></div><p class="note">Pembagian halaman pada file bisa sedikit berbeda dari pratinjau.</p></div>
 </section>
 
 <section id="ident" hidden>
@@ -225,7 +225,7 @@ for(let k=0;k<16;k++){
   box.append(svg);
 }})();
 // Jam dan tanggal lengkap (zona waktu mengikuti HP)
-(()=>{const j=document.getElementById('jam'),t=document.getElementById('tgl'),p=document.getElementById('portal');if(!j||!t)return;
+(()=>{const j=document.getElementById('jamdigital'),t=document.getElementById('tgl'),p=document.getElementById('portal');if(!j||!t)return;
 const d2=n=>String(n).padStart(2,'0'),Z={420:'WIB',480:'WITA',540:'WIT'};
 function tik(){if(p&&p.hidden)return;const n=new Date(),o=-n.getTimezoneOffset(),z=Z[o]||('GMT'+(o<0?'-':'+')+Math.floor(Math.abs(o)/60));
   j.textContent=d2(n.getHours())+':'+d2(n.getMinutes())+':'+d2(n.getSeconds());const s=document.createElement('small');s.textContent=z;j.append(s);
@@ -615,7 +615,8 @@ $('cadang').onclick=async()=>downloads.save({filename:'cadangan-jurnal-'+today()
 $('pulih').onchange=async e=>{try{await backup.put(await e.target.files[0].text());identDirty=false;applyIdent();say('Cadangan dipulihkan.')}catch(x){say('File cadangan tidak bisa dibaca.')}e.target.value=''};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['catat','absen','lapor','ident'].forEach(id=>$(id).hidden=id!==b.dataset.tab);
+  b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  ['absen','lapor','ident'].forEach(id=>$(id).hidden=id!==b.dataset.tab);
   if(b.dataset.tab==='lapor')renderReport();
   if(b.dataset.tab==='absen')rapikan();
 });
@@ -624,13 +625,22 @@ $('msg').oninput=()=>{msgDirty=true;links()};
 $('salin').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);say('Pesan disalin.')}catch(x){$('msg').select();say('Pesan sudah dipilih, salin secara manual.')}};
 addEventListener('resize',()=>{fit();rapikan()});
 
+function lihatPratinjau(d){
+  $('mode').value='guru';$('arah').value='p';
+  const m=/^\d{4}-\d\d/.test(d.tanggal||'')?d.tanggal.slice(0,7):'';
+  if(m){const [y,mo]=($('gbulan').value||'2026-10').split('-').map(Number),[y2,m2]=m.split('-').map(Number),beda=(y2-y)*12+(m2-mo);if(beda<0||beda>2)$('gbulan').value=m}
+  if(!$('gnama').value)$('gnama').value=d.guru||'';
+  if(!$('gbidang').value)$('gbidang').value=d.mapel||'';
+  msgDirty=false;renderReport();
+  $('paperwrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function resetForm(){editId=null;$('form').reset();$('tanggal').value=today();$('formjudul').textContent='Tulis catatan';$('batal').hidden=true}
 $('batal').onclick=resetForm;
 $('form').onsubmit=async ev=>{
   ev.preventDefault();if(!db)return;
   const data={};FIELDS.forEach(f=>data[f]=$(f).value.trim());
   $('simpan').disabled=true;
-  try{await (editId?db.doc('jurnal/'+editId):db.collection('jurnal').doc()).set(data);resetForm();say('Catatan disimpan.')}
+  try{await (editId?db.doc('jurnal/'+editId):db.collection('jurnal').doc()).set(data);resetForm();say('Catatan disimpan.');lihatPratinjau(data)}
   catch(x){say(x.code==='invalid_argument'?'Anda hanya bisa melihat jurnal ini. Minta pemilik memberi akses untuk mengisi.':x.code==='quota_exceeded'?'Penyimpanan penuh. Hapus catatan lama.':'Gagal menyimpan. Isian masih ada, coba lagi.')}
   $('simpan').disabled=false;
 };
