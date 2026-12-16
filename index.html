@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jurnal Kelas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d5c43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jurnal MAN">
 <meta name="claude:search" content="Jurnal kelas harian untuk sekolah. Guru atau sekretaris mencatat pelajaran, materi, dan kehadiran, lalu mengunduh laporan PDF, Word, Excel, atau CSV dalam ukuran A4, F4, Letter, Legal, atau A5.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -16,7 +24,9 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{max-width:920px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{border-bottom:3px solid var(--accent);padding-bottom:10px}
+header{border-bottom:3px solid var(--accent);padding-bottom:10px;display:flex;align-items:center;gap:12px}
+.hlogo{width:60px;height:60px;object-fit:contain;flex:none}
+#logo{display:block;width:min(44vw,170px);height:auto;margin:0 0 4px}
 h1{font:600 2rem/1.1 var(--display);margin:0}
 h2{font:600 1.25rem var(--display);margin:0 0 12px}
 header p{margin:4px 0 0;color:var(--muted)}
@@ -78,7 +88,7 @@ textarea#msg{min-height:120px}
 </head>
 <body>
 <main>
-<header><h1 id="judul">Jurnal Kelas</h1><p id="subjudul">Catatan harian kegiatan belajar mengajar</p></header>
+<header><img class="hlogo" src="logo.png" alt="Logo Jurnal MAN"><div><h1 id="judul">Jurnal Kelas</h1><p id="subjudul">Catatan harian kegiatan belajar mengajar</p></div></header>
 <div class="row" style="justify-content:flex-end"><button type="button" id="keluar" hidden>Keluar</button></div>
 <div id="portal">
 <div id="atk" aria-hidden="true"></div>
@@ -91,6 +101,7 @@ textarea#msg{min-height:120px}
 <symbol id="i-klip" viewBox="0 0 48 48"><path d="M32 12L14 30a6 6 0 0 0 9 9l15-18a9 9 0 0 0-13-13L11 22a12 12 0 0 0 17 17"/></symbol>
 <symbol id="i-stapler" viewBox="0 0 48 48"><path d="M6 31h36v7H6z"/><path d="M8 31v-8a5 5 0 0 1 5-5h27v13"/><path d="M33 38v3M15 38v3"/></symbol>
 </defs></svg>
+<img id="logo" src="logo.png" alt="Logo Jurnal MAN">
 <div id="jam" aria-hidden="true"></div><div id="tgl"></div>
 <h2>Masukkan PIN</h2>
 <div id="titik" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -225,10 +236,9 @@ tik();setInterval(tik,1000);
 <script>
 // ===== ISI DARI FIREBASE CONSOLE (Project settings > Your apps > Web) =====
 const firebaseConfig={
-  apiKey:"<API_KEY>",
-  authDomain:"<PROJECT_ID>.firebaseapp.com",
-  projectId:"<PROJECT_ID>",
-  appId:"<APP_ID>"
+  apiKey:"AIzaSyBhsia4uF9Gd5gV4HC7QdZexKvyEHdlBPw",
+  authDomain:"jurnal-man.firebaseapp.com",
+  projectId:"jurnal-man"
 };
 // ==========================================================================
 (()=>{
