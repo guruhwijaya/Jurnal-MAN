@@ -155,7 +155,7 @@ canvas.pad{display:block;width:100%;aspect-ratio:5/2;background:#fff;border:1px 
 <form id="form" class="card" hidden>
 <h2 id="formjudul">Tulis catatan</h2>
 <div class="grid">
-<p class="note wide">Pratinjau Jurnal guru terisi otomatis saat Anda mengetik, sebelum disimpan. Nama, Bidang studi, dan Kelas tetap terisi untuk catatan berikutnya.</p>
+<p class="note wide">Pratinjau Jurnal guru terisi otomatis saat Anda mengetik, sebelum disimpan. Nama, Bidang studi, dan Kelas diingat di HP ini dan tetap terisi saat halaman dibuka lagi.</p>
 <label>Nama guru<input id="guru" list="lnama" maxlength="80" required></label>
 <label>Bidang studi (mata pelajaran)<input id="mapel" list="lbidang" maxlength="80" required></label>
 <label>Kelas / program<input id="gkelas" maxlength="60"></label>
@@ -638,6 +638,12 @@ function papan(id,key,st){
 papan('ttd','jm_ttd','Tanda tangan');papan('paraf','jm_paraf','Paraf');
 let tr;
 ['guru','mapel','gkelas','tanggal','materi'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='gkelas')$('gkelas').dataset.s='1';if($('mode').value!=='guru'){$('mode').value='guru';$('arah').value='p'}clearTimeout(tr);tr=setTimeout(renderReport,150)}));
+/* Ingat Nama guru, Bidang studi, Kelas/program di HP ini */
+const KG='jurnalguru.';
+['guru','mapel','gkelas'].forEach(id=>{
+  try{const v=localStorage.getItem(KG+id);if(v){$(id).value=v;if(id==='gkelas')$(id).dataset.s='1'}}catch(_){}
+  $(id).addEventListener('input',()=>{try{localStorage.setItem(KG+id,$(id).value)}catch(_){}});
+});
 addEventListener('resize',()=>{fit();rapikan()});
 
 function lihatPratinjau(d){
