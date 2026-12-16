@@ -137,11 +137,6 @@ input,select,textarea{font:400 1rem var(--body);color:var(--fg);background:var(-
 <div class="card"><h2>Atur laporan</h2>
 <div class="grid">
 <label>Isi laporan<select id="mode"><option value="jurnal">Jurnal harian</option><option value="absen" selected>Lembar kehadiran santri</option><option value="guru">Jurnal guru (3 bulan)</option></select></label>
-<label class="khusus-guru" hidden>Mulai bulan<input type="month" id="gbulan"></label>
-<label class="khusus-guru" hidden>Nama guru<input id="gnama" list="lnama" maxlength="80" placeholder="Kosong = titik-titik"></label>
-<label class="khusus-guru" hidden>Bidang studi<input id="gbidang" list="lbidang" maxlength="80" placeholder="Kosong = semua"></label>
-<label class="khusus-guru" hidden>Kelas / program<input id="gkelas" maxlength="60"></label>
-<datalist id="lnama"></datalist><datalist id="lbidang"></datalist>
 <label>Dari tanggal<input type="date" id="dari"></label>
 <label>Sampai tanggal<input type="date" id="sampai"></label>
 <label>Mata pelajaran<select id="fmapel"><option value="">Semua</option></select></label>
@@ -156,9 +151,11 @@ input,select,textarea{font:400 1rem var(--body);color:var(--fg);background:var(-
 <form id="form" class="card" hidden>
 <h2 id="formjudul">Tulis catatan</h2>
 <div class="grid">
-<p class="note wide">Isian sama dengan formulir Jurnal guru: Nama, Bidang studi, lalu tabel Hari/Tanggal, Uraian materi, Keterangan.</p>
-<label>Nama guru<input id="guru" maxlength="80" required></label>
-<label>Bidang studi (mata pelajaran)<input id="mapel" maxlength="80" required></label>
+<p class="note wide">Pratinjau Jurnal guru terisi otomatis saat Anda mengetik, sebelum disimpan. Nama, Bidang studi, dan Kelas tetap terisi untuk catatan berikutnya.</p>
+<label>Nama guru<input id="guru" list="lnama" maxlength="80" required></label>
+<label>Bidang studi (mata pelajaran)<input id="mapel" list="lbidang" maxlength="80" required></label>
+<label>Kelas / program<input id="gkelas" maxlength="60"></label>
+<datalist id="lnama"></datalist><datalist id="lbidang"></datalist>
 <label>Hari/Tanggal<input type="date" id="tanggal" required></label>
 <label class="wide">Uraian materi<input id="materi" maxlength="300" required></label>
 <label class="wide">Keterangan<textarea id="catatan" rows="2" maxlength="1000"></textarea></label>
@@ -355,14 +352,20 @@ function pas(teks,mm,dasar){ukur.font='100px Arial, Helvetica, sans-serif';const
 const GHEAD=['No','Hari/Tanggal','URAIAN MATERI','KETERANGAN'],GW=[6,19,60,15],DOT='..............................';
 const hari=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'long'})+', '+fmt(s):'';
 function reportGuru(){
-  const [y,m]=($('gbulan').value||'2026-10').split('-').map(Number);
-  const nama=$('gnama').value.trim(),bidang=$('gbidang').value.trim(),kelas=$('gkelas').dataset.s?$('gkelas').value.trim():(ident.kelas||'');
+  const nama=$('guru').value.trim(),bidang=$('mapel').value.trim(),kelas=$('gkelas').dataset.s?$('gkelas').value.trim():(ident.kelas||'');
   const sama=(a,b)=>!b||String(a||'').trim().toLowerCase()===b.toLowerCase();
+  const draf={id:'__draf',tanggal:$('tanggal').value,materi:$('materi').value.trim(),catatan:$('catatan').value.trim(),guru:nama,mapel:bidang};
+  const pakai=/^\d{4}-\d\d-\d\d$/.test(draf.tanggal)&&draf.materi;
+  const semua=[...entries.filter(e=>!(pakai&&editId&&e.id===editId)),...(pakai?[draf]:[])].filter(e=>sama(e.guru,nama)&&sama(e.mapel,bidang)&&/^\d{4}-\d\d/.test(e.tanggal||''));
+  const bln=semua.map(e=>e.tanggal.slice(0,7)).sort(),idx=k=>{const [a,b]=k.split('-').map(Number);return a*12+b-1};
+  const akhir=bln.length?idx(bln[bln.length-1]):(()=>{const t=new Date();return t.getFullYear()*12+t.getMonth()})();
+  const awal=bln.length?Math.max(idx(bln[0]),akhir-2):akhir;
+  const y=Math.floor(awal/12),m=awal%12+1,mulai=y+'-'+String(m).padStart(2,'0');
   let isi=0;
   const blocks=[0,1,2].map(i=>{
     const d=new Date(y,m-1+i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    const list=entries.filter(e=>String(e.tanggal).startsWith(key)&&sama(e.guru,nama)&&sama(e.mapel,bidang))
-      .sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))||String(a.jam).localeCompare(String(b.jam),'id',{numeric:true}));
+    const list=semua.filter(e=>String(e.tanggal).startsWith(key))
+      .sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
     isi+=list.length;
     const rows=[...Array(Math.max(7,list.length))].map((_,n)=>{const e=list[n];return e?[String(n+1),hari(e.tanggal),String(e.materi||''),String(e.catatan||'')]:['','','','']});
     return {title:'BULAN '+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'}).toUpperCase(),rows};
@@ -371,7 +374,7 @@ function reportGuru(){
   return {guru:true,isi,blocks,info,title:'JURNAL GURU',arab:[],after:[],
     sign:[`${ident.kota||'Batu'},........................`,'Ustadz/Ustadzah',nama||DOT],
     head:['Bulan',...GHEAD],rows:blocks.flatMap(b=>b.rows.map(r=>[b.title,...r])),
-    name:('Jurnal Guru '+nama+' '+($('gbulan').value||'')).replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim()};
+    name:('Jurnal Guru '+nama+' '+mulai).replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim()};
 }
 function previewGuru(R,P){
   P.append(el('h3',R.title));
@@ -483,7 +486,6 @@ function renderReport(){
   P.style.width=w+'mm';P.style.minHeight=h+'mm';P.style.padding=(kertas==='A5'?8:12)+'mm';
   fit();
   const isA=$('mode').value==='absen',isG=!!R.guru;
-  document.querySelectorAll('.khusus-guru').forEach(n=>n.hidden=!isG);
   [['lnama','guru'],['lbidang','mapel']].forEach(([id,f])=>$(id).replaceChildren(...[...new Set(entries.map(e=>e[f]).filter(Boolean))].map(v=>new Option(v,v))));
   ['dari','sampai','fmapel'].forEach(id=>$(id).parentElement.hidden=isA||isG);
   P.style.fontSize=isA?'9pt':'10pt';if(isA){const tb=P.querySelector('table');tb.style.fontSize='7pt'}
@@ -591,20 +593,17 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='lapor')renderReport();
   if(b.dataset.tab==='absen')rapikan();
 });
-['mode','gbulan','gnama','gbidang','gkelas','dari','sampai','fmapel','kertas','arah','jenis'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='mode')$('arah').value=$('mode').value==='guru'?'p':'l';renderReport()}));
-['gnama','gbidang','gkelas'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='gkelas')$('gkelas').dataset.s='1';renderReport()}));
+['mode','dari','sampai','fmapel','kertas','arah','jenis'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='mode')$('arah').value=$('mode').value==='guru'?'p':'l';renderReport()}));
+let tr;
+['guru','mapel','gkelas','tanggal','materi','catatan'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='gkelas')$('gkelas').dataset.s='1';if($('mode').value!=='guru'){$('mode').value='guru';$('arah').value='p'}clearTimeout(tr);tr=setTimeout(renderReport,150)}));
 addEventListener('resize',()=>{fit();rapikan()});
 
 function lihatPratinjau(d){
   $('mode').value='guru';$('arah').value='p';
-  const m=/^\d{4}-\d\d/.test(d.tanggal||'')?d.tanggal.slice(0,7):'';
-  if(m){const [y,mo]=($('gbulan').value||'2026-10').split('-').map(Number),[y2,m2]=m.split('-').map(Number),beda=(y2-y)*12+(m2-mo);if(beda<0||beda>2)$('gbulan').value=m}
-  if(!$('gnama').value)$('gnama').value=d.guru||'';
-  if(!$('gbidang').value)$('gbidang').value=d.mapel||'';
   renderReport();
   $('paperwrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function resetForm(){editId=null;$('form').reset();$('tanggal').value=today();$('formjudul').textContent='Tulis catatan';$('batal').hidden=true}
+function resetForm(){const g=$('guru').value,m=$('mapel').value,k=$('gkelas').value;editId=null;$('form').reset();$('guru').value=g;$('mapel').value=m;$('gkelas').value=k;$('tanggal').value=today();$('formjudul').textContent='Tulis catatan';$('batal').hidden=true}
 $('batal').onclick=resetForm;
 $('form').onsubmit=async ev=>{
   ev.preventDefault();if(!db)return;
@@ -637,7 +636,6 @@ $('simpandaftar').onclick=async()=>{
   if(list.some(x=>!x.nis||!x.nama||!/^[LP]$/.test(x.lp))||new Set(list.map(x=>x.nis)).size!==list.length){say('Periksa daftar: tiap baris harus "nomor; nama; L atau P" dan nomor tidak boleh kembar.');return}
   try{await db.doc('santri/daftar').set({list});daftarDirty=false;say('Daftar santri disimpan.')}catch(x){say('Gagal menyimpan daftar.')}
 };
-$('gbulan').value='2026-10';
 resetForm();renderSiswa();renderReport();
 
 (async()=>{
